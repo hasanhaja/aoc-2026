@@ -7,15 +7,9 @@ import "core:strconv"
 import "core:strings"
 
 main :: proc() {
-  data, read_err := os.read_entire_file("./day_01_input.txt", context.allocator)
-  if read_err != os.ERROR_NONE {
-    fmt.eprintln("Could not read file")
-    return
-  }
-
-  lines, split_err := strings.split(string(data), "\n")
-  if split_err != nil {
-    fmt.eprintln("Could not read bytes to strings")
+  lines, read_err := read_input("./day_01_input.txt")
+  if read_err != nil {
+    fmt.eprintln("Could not read input to strings")
     return
   }
 
@@ -34,6 +28,20 @@ main :: proc() {
 
   fmt.printfln("Part 1: %d", part_1)
   fmt.printfln("Part 2: %d", part_2)
+}
+
+read_input :: proc(path: string, allocator := context.allocator) -> ([]string, os.Error) {
+  data, read_err := os.read_entire_file(path, allocator)
+  if read_err != os.ERROR_NONE {
+    return nil, read_err
+  }
+
+  lines, split_err := strings.split(string(data), "\n")
+  if split_err != nil {
+    return nil, split_err
+  }
+
+  return lines, nil
 }
 
 compute :: proc(nums: []int, order: Order, allocator := context.allocator) -> int {
